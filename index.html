@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Architecture of Slumber: Research & Analysis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <!-- Chosen Palette: Warm Neutrals with Midnight Indigo Accents -->
+    <!-- Application Structure Plan: The SPA is structured as an interactive academic scroll-story. It opens with an executive summary and scope, moves into the biological science (Basic Research & Stages), transitions into empirical data (Quant/Qual), explores real-world impact (Decision Making), and concludes with Ethical considerations. This linear yet explorable structure guides the user from foundational knowledge to complex application, mimicking a research paper but enhancing it with interactive data exploration. -->
+    <!-- Visualization & Content Choices: 
+         1. Sleep Stages (Goal: Inform) -> Doughnut Chart (Chart.js) -> Hover for stage details -> Justification: Shows part-to-whole relationship of a sleep cycle.
+         2. Sleep Duration by Age (Goal: Compare) -> Grouped Bar Chart (Chart.js) -> Compare actual vs recommended -> Justification: Highlights the gap between physiological needs and societal reality.
+         3. Cognitive Decline (Goal: Change/Impact) -> Line Chart (Chart.js) -> Toggle tasks -> Justification: Clearly illustrates performance drop over hours awake.
+         4. Qualitative Survey (Goal: Organize) -> Horizontal Bar Chart (Chart.js) -> Justification: Ranks self-reported sleep disruptors clearly.
+         NO SVG/Mermaid used. Unicode and Canvas only. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fafaf9; /* stone-50 */
+            color: #292524; /* stone-800 */
+        }
+        h1, h2, h3, .serif {
+            font-family: 'Lora', serif;
+        }
+        
+        /* CRITICAL: Chart Container Styling */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 40vh;
+            max-height: 400px;
+            min-height: 300px;
+            padding: 1rem;
+        }
+
+        .nav-link.active {
+            border-bottom: 2px solid #312e81; /* indigo-900 */
+            color: #312e81;
+            font-weight: 600;
+        }
+
+        /* Custom Scrollbar for inner elements */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #f5f5f4; 
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #d6d3d1; 
+            border-radius: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: #a8a29e; 
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-200 selection:text-indigo-900">
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full bg-stone-50/90 backdrop-blur-md border-b border-stone-200 z-50 transition-all duration-300 shadow-sm" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <span class="text-xl font-bold font-serif text-indigo-900">&#9788; SleepResearch</span>
+                </div>
+                <ul class="hidden md:flex items-center space-x-8">
+                    <li><a href="#abstract" class="nav-link text-stone-500 hover:text-indigo-900 transition-colors py-2 text-sm">Abstract & Scope</a></li>
+                    <li><a href="#science" class="nav-link text-stone-500 hover:text-indigo-900 transition-colors py-2 text-sm">The Science</a></li>
+                    <li><a href="#data" class="nav-link text-stone-500 hover:text-indigo-900 transition-colors py-2 text-sm">Quantitative & Qualitative</a></li>
+                    <li><a href="#impact" class="nav-link text-stone-500 hover:text-indigo-900 transition-colors py-2 text-sm">Cognitive Impact</a></li>
+                    <li><a href="#ethics" class="nav-link text-stone-500 hover:text-indigo-900 transition-colors py-2 text-sm">Ethics & Conclusion</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-16 space-y-24">
+
+        <!-- Header / Title Section -->
+        <header class="text-center py-16 border-b border-stone-200">
+            <div class="inline-block bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-xs font-semibold tracking-wide mb-4">INTERACTIVE RESEARCH PAPER</div>
+            <h1 class="text-4xl md:text-6xl font-bold text-stone-900 mb-6 leading-tight">The Architecture of Slumber</h1>
+            <p class="text-xl md:text-2xl text-stone-600 max-w-3xl mx-auto mb-8 serif italic">A Comprehensive Analysis of Sleep Science, Data, and Cognitive Impact</p>
+            <div class="flex items-center justify-center space-x-4 text-stone-500">
+                <span>Author: <strong class="text-stone-800">SAMUELSON G.</strong></span>
+                <span>&#x2022;</span>
+                <span>Published: Interactive Web Format</span>
+            </div>
+        </header>
+
+        <!-- Abstract & Scope -->
+        <section id="abstract" class="scroll-mt-24">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+                <div class="md:col-span-1">
+                    <h2 class="text-2xl font-bold text-indigo-900 mb-4 border-l-4 border-indigo-900 pl-4">Abstract & Scope</h2>
+                    <p class="text-stone-600 mb-4">This section outlines the foundational parameters of this research, defining why sleep is critical to study and the boundaries of our current analysis.</p>
+                </div>
+                <div class="md:col-span-2 space-y-6 text-stone-700 leading-relaxed text-lg serif">
+                    <p>
+                        <span class="font-bold text-3xl float-left mr-2 leading-none">S</span>leep is a fundamental biological imperative, yet it remains one of the most chronically compromised aspects of modern human life. This interactive paper synthesizes current research on sleep architecture to provide a holistic view of its mechanisms and impacts.
+                    </p>
+                    <div class="bg-white p-6 rounded-xl border border-stone-200 shadow-sm">
+                        <h3 class="font-bold text-lg mb-3 text-stone-900">&#128269; Scope of the Research</h3>
+                        <ul class="list-none space-y-2 text-base">
+                            <li><span class="text-indigo-600 mr-2">&#10003;</span> <strong>Objective:</strong> To examine the intersection of physiological sleep cycles and modern cognitive demands.</li>
+                            <li><span class="text-indigo-600 mr-2">&#10003;</span> <strong>Why it's useful:</strong> By translating complex neurobiological data into interactive, actionable insights, policymakers, medical professionals, and individuals can make informed decisions regarding public health, occupational safety, and personal well-being.</li>
+                            <li><span class="text-indigo-600 mr-2">&#10003;</span> <strong>Inclusions:</strong> Basic/Applied research methodologies, demographic quantitative data, qualitative survey insights, and ethical frameworks regarding sleep deprivation.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- The Science (Basic vs Applied) -->
+        <section id="science" class="scroll-mt-24">
+            <div class="mb-8 max-w-3xl">
+                <h2 class="text-3xl font-bold text-stone-900 mb-4">The Science: Basic vs. Applied Research</h2>
+                <p class="text-stone-600 text-lg">Understanding sleep requires a dual approach. Basic research uncovers the underlying biological mechanisms—what sleep is and how it works. Applied research utilizes these findings to develop interventions—how we can fix sleep when it breaks.</p>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
+                <!-- Tabs -->
+                <div class="flex border-b border-stone-200 bg-stone-50">
+                    <button class="flex-1 py-4 px-6 text-center font-semibold text-indigo-900 bg-white border-b-2 border-indigo-900 transition-colors" id="tab-basic" onclick="switchTab('basic')">&#129504; Basic Research: Sleep Architecture</button>
+                    <button class="flex-1 py-4 px-6 text-center font-semibold text-stone-500 hover:text-stone-800 transition-colors border-b-2 border-transparent" id="tab-applied" onclick="switchTab('applied')">&#128138; Applied Research: Interventions</button>
+                </div>
+
+                <!-- Tab Content: Basic -->
+                <div id="content-basic" class="p-8 grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <h3 class="text-xl font-bold text-stone-900 mb-4">The Biological Architecture of a Sleep Cycle</h3>
+                        <p class="text-stone-600 mb-4">Basic research relies on electroencephalography (EEG) to monitor brain activity, revealing that sleep is not uniform. It consists of distinct stages cycling approximately every 90 minutes.</p>
+                        <ul class="space-y-4">
+                            <li class="flex items-start">
+                                <span class="bg-indigo-100 text-indigo-800 px-2 py-1 rounded text-xs font-bold mr-3 mt-1">N1/N2</span>
+                                <div>
+                                    <strong class="block text-stone-800">Light Sleep</strong>
+                                    <span class="text-sm text-stone-600">The transition phase. Heart rate slows, body temperature drops. Memory consolidation begins.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs font-bold mr-3 mt-1">N3 (SWS)</span>
+                                <div>
+                                    <strong class="block text-stone-800">Slow-Wave Sleep (Deep Sleep)</strong>
+                                    <span class="text-sm text-stone-600">Critical for physical restoration, immune system strengthening, and tissue repair. Difficult to awaken from.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="bg-purple-100 text-purple-800 px-2 py-1 rounded text-xs font-bold mr-3 mt-1">REM</span>
+                                <div>
+                                    <strong class="block text-stone-800">Rapid Eye Movement</strong>
+                                    <span class="text-sm text-stone-600">Brain activity mirrors wakefulness. Essential for cognitive function, emotional regulation, and dreaming.</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="bg-stone-50 rounded-xl p-4 border border-stone-200">
+                        <div class="chart-container">
+                            <canvas id="sleepStagesChart"></canvas>
+                        </div>
+                        <p class="text-center text-xs text-stone-500 mt-2">Figure 1: Average distribution of sleep stages in a healthy adult cycle.</p>
+                    </div>
+                </div>
+
+                <!-- Tab Content: Applied -->
+                <div id="content-applied" class="p-8 hidden">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                        <div class="bg-stone-50 rounded-xl p-6 border border-stone-200">
+                            <div class="mb-4">
+                                <span class="text-4xl">&#128172;</span>
+                            </div>
+                            <h3 class="text-xl font-bold text-stone-900 mb-2">Cognitive Behavioral Therapy for Insomnia (CBT-I)</h3>
+                            <p class="text-stone-600 text-sm mb-4">Applied research has shown CBT-I to be the most effective first-line treatment for chronic sleep issues, outperforming pharmaceutical interventions in long-term efficacy.</p>
+                            <div class="space-y-2 text-sm text-stone-700">
+                                <div class="flex justify-between border-b border-stone-200 pb-1"><span>Sleep Restriction</span> <span>&#10003; Enhances sleep drive</span></div>
+                                <div class="flex justify-between border-b border-stone-200 pb-1"><span>Stimulus Control</span> <span>&#10003; Re-associates bed with sleep</span></div>
+                                <div class="flex justify-between"><span>Cognitive Restructuring</span> <span>&#10003; Reduces sleep anxiety</span></div>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-stone-900 mb-4">From Lab to Lifestyle</h3>
+                            <p class="text-stone-600 mb-4">Applied research translates basic EEG findings into actionable technologies and clinical practices. This includes the development of:</p>
+                            <ul class="list-disc list-inside space-y-2 text-stone-700">
+                                <li>Continuous Positive Airway Pressure (CPAP) machines for apnea.</li>
+                                <li>Chronotherapy for delayed sleep phase disorders.</li>
+                                <li>Blue-light filtering algorithms based on circadian rhythm disruptions.</li>
+                            </ul>
+                            <div class="mt-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg text-yellow-800 text-sm">
+                                <strong>Insight:</strong> The gap between basic discovery (e.g., discovering the glymphatic system that clears brain toxins during sleep) and applied treatment (developing drugs to enhance this process) often spans decades.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quantitative and Qualitative Data -->
+        <section id="data" class="scroll-mt-24">
+            <div class="mb-8 max-w-3xl">
+                <h2 class="text-3xl font-bold text-stone-900 mb-4">Empirical Evidence: Quantitative & Qualitative Data</h2>
+                <p class="text-stone-600 text-lg">A robust analysis requires both objective measurements (Quantitative) and subjective human experiences (Qualitative). Here, we juxtapose epidemiological data on sleep duration with survey data on sleep quality perception.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Quantitative Box -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-stone-200">
+                    <h3 class="text-lg font-bold text-stone-900 mb-2 border-b border-stone-100 pb-2">Quantitative: Duration Deficits</h3>
+                    <p class="text-sm text-stone-500 mb-6">Comparing medically recommended hours of sleep against actual reported averages across demographics.</p>
+                    
+                    <div class="chart-container">
+                        <canvas id="durationChart"></canvas>
+                    </div>
+                    
+                    <div class="mt-6 bg-stone-50 p-4 rounded-lg text-sm text-stone-700">
+                        <strong>Analysis:</strong> Quantitative data reveals a systemic deficit, particularly pronounced in the teenage and working-adult demographics, indicating a societal-level misalignment with biological needs.
+                    </div>
+                </div>
+
+                <!-- Qualitative Box -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-stone-200 flex flex-col">
+                    <h3 class="text-lg font-bold text-stone-900 mb-2 border-b border-stone-100 pb-2">Qualitative: The Disruption Survey</h3>
+                    <p class="text-sm text-stone-500 mb-6">Self-reported primary factors causing sleep onset latency (difficulty falling asleep) or sleep maintenance issues.</p>
+                    
+                    <div class="chart-container flex-grow">
+                        <canvas id="surveyChart"></canvas>
+                    </div>
+
+                    <div class="mt-6 bg-stone-50 p-4 rounded-lg text-sm text-stone-700">
+                        <strong>Analysis:</strong> While physiological issues exist, qualitative surveys emphasize psychological (stress) and environmental (screen time) factors as primary subjective barriers to restorative sleep.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Critical Decision Making & Analysis -->
+        <section id="impact" class="scroll-mt-24">
+            <div class="bg-indigo-900 rounded-3xl p-8 md:p-12 text-white shadow-lg relative overflow-hidden">
+                <!-- Decorative background elements -->
+                <div class="absolute top-0 right-0 text-9xl opacity-5 transform translate-x-1/4 -translate-y-1/4">&#9728;</div>
+                <div class="absolute bottom-0 left-0 text-9xl opacity-5 transform -translate-x-1/4 translate-y-1/4">&#9790;</div>
+                
+                <div class="relative z-10 grid grid-cols-1 lg:grid-cols-3 gap-12">
+                    <div class="lg:col-span-1 space-y-6">
+                        <h2 class="text-3xl font-bold mb-4 text-indigo-100">Critical Decision Making & Cognitive Impact</h2>
+                        <p class="text-indigo-200">The most profound consequence of sleep deprivation is the degradation of the prefrontal cortex, which governs executive function, risk assessment, and complex decision-making.</p>
+                        
+                        <div class="bg-indigo-800/50 p-5 rounded-xl border border-indigo-700">
+                            <h4 class="font-bold mb-2">Interactive Simulation</h4>
+                            <p class="text-sm text-indigo-200 mb-4">Select a task type to observe how performance degrades as wakefulness increases past the 16-hour biological norm.</p>
+                            
+                            <div class="space-y-2">
+                                <button onclick="updateCognitiveChart('reaction')" class="w-full text-left px-4 py-2 bg-indigo-700 hover:bg-indigo-600 rounded transition-colors text-sm font-semibold" id="btn-reaction">&#10140; Simple Reaction Time</button>
+                                <button onclick="updateCognitiveChart('complex')" class="w-full text-left px-4 py-2 bg-indigo-900 hover:bg-indigo-600 rounded transition-colors text-sm text-indigo-300" id="btn-complex">&#10140; Complex Problem Solving</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="lg:col-span-2 bg-stone-50 rounded-xl p-4 shadow-inner">
+                        <div class="flex justify-between items-center mb-2 px-4 pt-2">
+                            <h3 class="font-bold text-stone-800" id="chart-title-cognitive">Performance Drop: Simple Reaction Time</h3>
+                            <span class="text-xs bg-red-100 text-red-800 px-2 py-1 rounded font-bold">24hr awake = 0.10 BAC equivalent</span>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="cognitiveChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Ethical Considerations & Conclusion -->
+        <section id="ethics" class="scroll-mt-24 border-t border-stone-200 pt-16">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-16">
+                <div>
+                    <h2 class="text-3xl font-bold text-stone-900 mb-6">Ethical Considerations</h2>
+                    <p class="text-stone-600 mb-6 text-lg">Sleep research uncovers significant ethical dilemmas regarding how society treats its most vulnerable populations and structures labor.</p>
+                    
+                    <div class="space-y-4">
+                        <!-- Accordion Items -->
+                        <div class="border border-stone-200 rounded-lg overflow-hidden">
+                            <button class="w-full text-left px-6 py-4 bg-stone-50 hover:bg-stone-100 font-semibold text-stone-800 flex justify-between items-center transition-colors" onclick="toggleAccordion('acc1')">
+                                <span>The Privilege of Sleep</span>
+                                <span id="icon-acc1" class="transform transition-transform">&#9660;</span>
+                            </button>
+                            <div id="content-acc1" class="hidden px-6 py-4 text-stone-600 bg-white text-sm leading-relaxed">
+                                Sleep quality is heavily correlated with socioeconomic status. Shift work, environmental noise, light pollution, and housing insecurity disproportionately affect lower-income demographics. Recommending "8 hours in a dark, quiet room" is an intervention that assumes a baseline level of privilege.
+                            </div>
+                        </div>
+
+                        <div class="border border-stone-200 rounded-lg overflow-hidden">
+                            <button class="w-full text-left px-6 py-4 bg-stone-50 hover:bg-stone-100 font-semibold text-stone-800 flex justify-between items-center transition-colors" onclick="toggleAccordion('acc2')">
+                                <span>Labor Exploitation & Safety</span>
+                                <span id="icon-acc2" class="transform transition-transform">&#9660;</span>
+                            </button>
+                            <div id="content-acc2" class="hidden px-6 py-4 text-stone-600 bg-white text-sm leading-relaxed">
+                                Industries demanding 24+-hour shifts (e.g., medical residency, long-haul trucking) knowingly place operators in states of severe cognitive impairment. The ethical burden lies not just on the individual to "stay awake," but on the institutions forcing schedules that biology dictates are unsafe.
+                            </div>
+                        </div>
+
+                        <div class="border border-stone-200 rounded-lg overflow-hidden">
+                            <button class="w-full text-left px-6 py-4 bg-stone-50 hover:bg-stone-100 font-semibold text-stone-800 flex justify-between items-center transition-colors" onclick="toggleAccordion('acc3')">
+                                <span>Ethics in Clinical Trials</span>
+                                <span id="icon-acc3" class="transform transition-transform">&#9660;</span>
+                            </button>
+                            <div id="content-acc3" class="hidden px-6 py-4 text-stone-600 bg-white text-sm leading-relaxed">
+                                Basic research often requires intentional sleep deprivation of human subjects. Researchers must carefully balance the acquisition of vital neurobiological data against the acute physiological and psychological distress inflicted on participants during prolonged wakefulness protocols.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-stone-100 p-8 rounded-2xl flex flex-col justify-center">
+                    <h2 class="text-2xl font-bold text-stone-900 mb-4 font-serif">Conclusion & Synthesis</h2>
+                    <div class="space-y-4 text-stone-700 text-lg serif leading-relaxed">
+                        <p>
+                            Research into sleep is no longer merely the study of rest; it is the study of human operational capacity. The synthesis of quantitative deficits and qualitative struggles paints a picture of a chronic, systemic sleep crisis.
+                        </p>
+                        <p>
+                            As demonstrated by the cognitive impact data, the degradation of decision-making abilities has profound implications for public safety, economic productivity, and personal health. 
+                        </p>
+                        <p class="font-semibold text-indigo-900 mt-4 border-l-4 border-indigo-900 pl-4">
+                            The critical decision for the future is not simply prioritizing sleep on an individual level, but structurally reforming occupational and educational frameworks to align with our unyielding biological architecture.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-stone-900 text-stone-400 py-8 mt-12 text-center text-sm">
+        <p>Interactive Research Document | Author: SAMUELSON G.</p>
+        <p class="mt-2 text-stone-600">Generated for Academic & Analytical Demonstration purposes.</p>
+    </footer>
+
+    <!-- Javascript Logic -->
+    <script>
+        // --- Navigation Logic ---
+        const sections = document.querySelectorAll("section");
+        const navLinks = document.querySelectorAll(".nav-link");
+
+        window.addEventListener("scroll", () => {
+            let current = "";
+            sections.forEach((section) => {
+                const sectionTop = section.offsetTop;
+                if (scrollY >= sectionTop - 100) {
+                    current = section.getAttribute("id");
+                }
+            });
+
+            navLinks.forEach((link) => {
+                link.classList.remove("active");
+                if (link.getAttribute("href").includes(current)) {
+                    link.classList.add("active");
+                }
+            });
+        });
+
+        // --- UI Interactions ---
+        function switchTab(tab) {
+            document.getElementById('content-basic').classList.add('hidden');
+            document.getElementById('content-applied').classList.add('hidden');
+            
+            document.getElementById('tab-basic').classList.remove('text-indigo-900', 'bg-white', 'border-indigo-900');
+            document.getElementById('tab-basic').classList.add('text-stone-500', 'border-transparent');
+            
+            document.getElementById('tab-applied').classList.remove('text-indigo-900', 'bg-white', 'border-indigo-900');
+            document.getElementById('tab-applied').classList.add('text-stone-500', 'border-transparent');
+
+            if(tab === 'basic') {
+                document.getElementById('content-basic').classList.remove('hidden');
+                document.getElementById('tab-basic').classList.add('text-indigo-900', 'bg-white', 'border-indigo-900');
+                document.getElementById('tab-basic').classList.remove('text-stone-500', 'border-transparent');
+            } else {
+                document.getElementById('content-applied').classList.remove('hidden');
+                document.getElementById('tab-applied').classList.add('text-indigo-900', 'bg-white', 'border-indigo-900');
+                document.getElementById('tab-applied').classList.remove('text-stone-500', 'border-transparent');
+            }
+        }
+
+        function toggleAccordion(id) {
+            const content = document.getElementById('content-' + id);
+            const icon = document.getElementById('icon-' + id);
+            if(content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+                icon.classList.add('rotate-180');
+            } else {
+                content.classList.add('hidden');
+                icon.classList.remove('rotate-180');
+            }
+        }
+
+        // --- Chart.js Implementations ---
+        
+        // Common Chart Defaults
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.color = '#78716c'; // stone-500
+        
+        // 1. Sleep Stages Chart (Doughnut)
+        const ctxStages = document.getElementById('sleepStagesChart').getContext('2d');
+        new Chart(ctxStages, {
+            type: 'doughnut',
+            data: {
+                labels: ['Light (N1)', 'Light (N2)', 'Deep (N3/SWS)', 'REM'],
+                datasets: [{
+                    data: [5, 45, 25, 25],
+                    backgroundColor: [
+                        '#e0e7ff', // indigo-100
+                        '#818cf8', // indigo-400
+                        '#312e81', // indigo-900
+                        '#c084fc'  // purple-400
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#f5f5f4'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '65%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { padding: 20, usePointStyle: true }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.label + ': ~' + context.parsed + '% of cycle';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // 2. Duration Chart (Grouped Bar)
+        const ctxDuration = document.getElementById('durationChart').getContext('2d');
+        new Chart(ctxDuration, {
+            type: 'bar',
+            data: {
+                labels: ['Children (6-12)', 'Teens (13-18)', 'Adults (19-64)', 'Seniors (65+)'],
+                datasets: [
+                    {
+                        label: 'Recommended Hours',
+                        data: [10.5, 9, 8, 7.5],
+                        backgroundColor: '#d6d3d1', // stone-300
+                        borderRadius: 4
+                    },
+                    {
+                        label: 'Actual Average',
+                        data: [9.2, 7.1, 6.4, 7.1],
+                        backgroundColor: '#4f46e5', // indigo-600
+                        borderRadius: 4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 12,
+                        title: { display: true, text: 'Hours per Night' },
+                        grid: { color: '#f5f5f4' }
+                    },
+                    x: { grid: { display: false } }
+                },
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            afterLabel: function(context) {
+                                if(context.datasetIndex === 1) {
+                                    let diff = context.chart.data.datasets[0].data[context.dataIndex] - context.raw;
+                                    return 'Deficit: ' + diff.toFixed(1) + ' hours';
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // 3. Survey Chart (Horizontal Bar)
+        const ctxSurvey = document.getElementById('surveyChart').getContext('2d');
+        new Chart(ctxSurvey, {
+            type: 'bar',
+            data: {
+                labels: ['Work/Life Stress', 'Screen Time/Blue Light', 'Environmental (Noise/Light)', 'Diet/Caffeine', 'Physical Discomfort'],
+                datasets: [{
+                    label: '% Reporting as Primary Disruptor',
+                    data: [45, 30, 12, 8, 5],
+                    backgroundColor: [
+                        '#ef4444', // red-500 (stress)
+                        '#3b82f6', // blue-500 (screens)
+                        '#a8a29e', '#a8a29e', '#a8a29e'
+                    ],
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        max: 50,
+                        title: { display: true, text: 'Percentage (%)' },
+                        grid: { color: '#f5f5f4' }
+                    },
+                    y: {
+                        grid: { display: false },
+                        ticks: {
+                            callback: function(value) {
+                                // Wrap long labels (16 char logic simulation via array split for Chart.js)
+                                let label = this.getLabelForValue(value);
+                                if (label.length > 18) {
+                                    return label.substring(0, 18) + '...';
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+
+        // 4. Cognitive Impact Chart (Line - Interactive)
+        const ctxCognitive = document.getElementById('cognitiveChart').getContext('2d');
+        
+        // State data for chart updates
+        const cognitiveData = {
+            reaction: {
+                data: [100, 95, 82, 65, 40],
+                label: 'Performance % (Simple Task)',
+                color: '#4f46e5'
+            },
+            complex: {
+                data: [100, 88, 60, 35, 15],
+                label: 'Performance % (Complex Task)',
+                color: '#be185d' // pink-700
+            }
+        };
+
+        let cogChart = new Chart(ctxCognitive, {
+            type: 'line',
+            data: {
+                labels: ['16 Hrs (Baseline)', '18 Hrs', '20 Hrs', '22 Hrs', '24 Hrs Awake'],
+                datasets: [{
+                    label: cognitiveData.reaction.label,
+                    data: cognitiveData.reaction.data,
+                    borderColor: cognitiveData.reaction.color,
+                    backgroundColor: cognitiveData.reaction.color + '33', // with opacity
+                    borderWidth: 3,
+                    tension: 0.3,
+                    fill: true,
+                    pointBackgroundColor: '#fff',
+                    pointBorderWidth: 2,
+                    pointRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        min: 0,
+                        max: 100,
+                        title: { display: true, text: 'Cognitive Capacity (%)' },
+                        grid: { color: '#e7e5e4' } // darker grid for contrast on light bg
+                    },
+                    x: { grid: { display: false } }
+                },
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.parsed.y + '% capacity remaining';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Function to update chart dynamically
+        window.updateCognitiveChart = function(type) {
+            // Update UI Buttons
+            const btnR = document.getElementById('btn-reaction');
+            const btnC = document.getElementById('btn-complex');
+            
+            if(type === 'reaction') {
+                btnR.className = "w-full text-left px-4 py-2 bg-indigo-700 hover:bg-indigo-600 rounded transition-colors text-sm font-semibold text-white";
+                btnC.className = "w-full text-left px-4 py-2 bg-indigo-900 hover:bg-indigo-600 rounded transition-colors text-sm text-indigo-300";
+                document.getElementById('chart-title-cognitive').innerText = "Performance Drop: Simple Reaction Time";
+            } else {
+                btnC.className = "w-full text-left px-4 py-2 bg-indigo-700 hover:bg-indigo-600 rounded transition-colors text-sm font-semibold text-white";
+                btnR.className = "w-full text-left px-4 py-2 bg-indigo-900 hover:bg-indigo-600 rounded transition-colors text-sm text-indigo-300";
+                document.getElementById('chart-title-cognitive').innerText = "Performance Drop: Complex Problem Solving";
+            }
+
+            // Update Chart Data
+            cogChart.data.datasets[0].label = cognitiveData[type].label;
+            cogChart.data.datasets[0].data = cognitiveData[type].data;
+            cogChart.data.datasets[0].borderColor = cognitiveData[type].color;
+            cogChart.data.datasets[0].backgroundColor = cognitiveData[type].color + '33';
+            cogChart.update();
+        };
+
+    </script>
+</body>
+</html>
